@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no" />
+  <title>dogmessage</title>
+  <script>
+    window.onerror = function(msg, url, line) {
+      alert('Error: ' + msg + ' at ' + url + ':' + line);
+      return false;
+    };
+  </script>
+  <style>
+    :root {
+      --bg-main: #0b141a;
+      --bg-card: #111b21;
+      --bg-hover: #1f2c34;
+      --accent: #00a884;
+      --accent-soft: rgba(0, 168, 132, 0.16);
+      --text-main: #e9edef;
+      --text-sub: #8696a0;
+      --border: rgba(134, 150, 160, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg-main);
+      color: var(--text-main);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #auth-screen {
+      position: fixed;
+      inset: 0;
+      background: #0b141a;
+      z-index: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card-box {
+      background: #111b21;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 20px;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+    }
+
+    .card-box h2 {
+      color: var(--accent);
+      margin-bottom: 6px;
+      font-size: 22px;
+    }
+
+    .card-box p {
+      color: var(--text-sub);
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #202c33;
+      color: var(--text-main);
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+      text-align: center;
+    }
+
+    .ltr {
+      direction: ltr;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #0b141a;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .btn-google {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #111b21;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    #main-app {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    header {
+      background: var(--bg-card);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      color: var(--text-main);
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .search-wrapper {
+      padding: 8px 14px;
+      background: var(--bg-main);
+    }
+
+    .search-box {
+      background: #202c33;
+      border-radius: 20px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-box input {
+      background: none;
+      border: none;
+      color: var(--text-main);
+      width: 100%;
+      outline: none;
+      font-size: 14px;
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: 8px;
+      padding: 4px 14px 10px;
+      overflow-x: auto;
+    }
+
+    .chip {
+      background: #202c33;
+      color: var(--text-sub);
+      border: none;
+      padding: 6px 14px;
+      border-radius: 16px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    #main-content {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .chat-row {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .chat-row:active {
+      background: var(--bg-hover);
+    }
+
+    .avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .row-details {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .row-top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .row-name {
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .row-sub {
+      font-size: 13px;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-bottom {
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      padding: 8px 0;
+    }
+
+    .nav-item {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--text-sub);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    #room-view {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--bg-main);
+      z-index: 600;
+      flex-direction: column;
+    }
+
+    .room-header {
+      background: var(--bg-card);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .msg {
+      max-width: 80%;
+      padding: 9px 13px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.4;
+      word-wrap: break-word;
+    }
+
+    .msg.other {
+      align-self: flex-start;
+      background: #202c33;
+      border-top-right-radius: 2px;
+    }
+
+    .msg.me {
+      align-self: flex-end;
+      background: #005c4b;
+      border-top-left-radius: 2px;
+    }
+
+    .msg-sender {
+      font-size: 11px;
+      color: #53bdeb;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .msg-time {
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.6);
+      text-align: left;
+      margin-top: 4px;
+    }
+
+    .chat-input-bar {
+      background: var(--bg-card);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chat-input-bar input {
+      flex: 1;
+      background: #2a3942;
+      border: none;
+      border-radius: 22px;
+      padding: 11px 16px;
+      color: var(--text-main);
+      outline: none;
+      font-size: 14px;
+    }
+
+    .send-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: #0b141a;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 700;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="auth-screen">
+    <div class="card-box">
+      <h2>🐶 dogmessage</h2>
+      <p>سجّل الدخول بحساب Google أو بالبريد الإلكتروني</p>
+
+      <input type="text" id="auth-name" class="field-input" placeholder="اسمك (مثال: محمد الأسطورة♾️🔥)" />
+      <input type="email" id="auth-email" class="field-input ltr" placeholder="example@gmail.com" />
+      <button class="btn-primary" id="btn-email-login">متابعة بالبريد الإلكتروني</button>
+
+      <button class="btn-google" id="btn-google-login">
+        <span style="color:#4285F4; font-weight:900;">G</span> المتابعة باستخدام Google
+      </button>
+
+      <p id="auth-msg" style="margin-top:12px; color:#53bdeb; font-size:12px;"></p>
+    </div>
+  </div>
+
+  <div id="main-app">
+    <header>
+      <div class="header-title">dogmessage</div>
+      <div class="header-actions">
+        <button class="icon-btn" id="btn-new-chat" title="محادثة جديدة">➕</button>
+        <button class="icon-btn" id="btn-logout" title="تسجيل الخروج">🚪</button>
+      </div>
+    </header>
+
+    <div class="search-wrapper">
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" id="search-input" placeholder="بحث في المحادثات..." />
+      </div>
+    </div>
+
+    <div class="filter-chips">
+      <button class="chip active" data-filter="all">الكل</button>
+      <button class="chip" data-filter="groups">المجموعات</button>
+    </div>
+
+    <div id="main-content"></div>
+
+    <nav class="nav-bottom">
+      <button class="nav-item active" data-tab="chats">💬<span>الدردشات</span></button>
+      <button class="nav-item" data-tab="profile">👤<span>حسابي</span></button>
+    </nav>
+  </div>
+
+  <div id="room-view">
+    <div class="room-header">
+      <button class="icon-btn" id="btn-back">➡️</button>
+      <div class="avatar" id="room-avatar">💬</div>
+      <div class="row-details">
+        <div class="row-name" id="room-title">المحادثة</div>
+        <div class="row-sub" id="room-sub">متصل الآن</div>
+      </div>
+    </div>
+    <div id="messages"></div>
+    <form class="chat-input-bar" id="chat-form">
+      <input type="text" id="msg-input" placeholder="اكتب رسالة..." autocomplete="off" />
+      <button type="submit" class="send-btn">➤</button>
+    </form>
+  </div>
+
+  <div class="modal-overlay" id="new-chat-modal">
+    <div class="card-box">
+      <h2>محادثة / مجموعة جديدة</h2>
+      <p>أدخل بريد صديقك أو اسم المجموعة</p>
+      <input type="text" id="target-input" class="field-input ltr" placeholder="friend@gmail.com أو اسم المجموعة" />
+      <button class="btn-primary" id="btn-start-chat">بدء المحادثة</button>
+      <button class="btn-google" id="btn-close-modal">إلغاء</button>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getDatabase, ref, set, push, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    let currentEmail = localStorage.getItem("dm_current_email") || "";
+    let currentName = localStorage.getItem("dm_current_name") || "محمد الأسطورة♾️🔥";
+    let activeRoomId = null;
+    let activeTab = "chats";
+
+    const emailKey = (email) => email.toLowerCase().replace(/\./g, "_");
+
+    async function enterApp(email, name) {
+      currentEmail = email.toLowerCase();
+      currentName = name || "مستخدم dogmessage";
+      localStorage.setItem("dm_current_email", currentEmail);
+      localStorage.setItem("dm_current_name", currentName);
+
+      document.getElementById("auth-screen").style.display = "none";
+      document.getElementById("main-app").style.display = "flex";
+      loadRooms();
+    }
+
+    const googleProvider = new GoogleAuthProvider();
+    document.getElementById("btn-google-login").onclick = async () => {
+      const msgEl = document.getElementById("auth-msg");
+      msgEl.textContent = "جاري الاتصال بخدمة Google...";
+      try {
+        const result = await signInWithPopup(auth, googleProvider);
+        const user = result.user;
+        const email = user.email.toLowerCase();
+        const customName = document.getElementById("auth-name").value.trim();
+        const name = customName || user.displayName || "محمد الأسطورة♾️🔥";
+
+        await set(ref(db, `users/${emailKey(email)}`), {
+          email,
+          name,
+          verified: true
+        });
+        await enterApp(email, name);
+      } catch (err) {
+        msgEl.textContent = "خطأ في تسجيل الدخول: " + err.message;
+        console.error(err);
+      }
+    };
+
+    document.getElementById("btn-email-login").onclick = async () => {
+      const email = document.getElementById("auth-email").value.trim().toLowerCase();
+      const name = document.getElementById("auth-name").value.trim() || "محمد الأسطورة♾️🔥";
+      const msgEl = document.getElementById("auth-msg");
+
+      if (!email || !email.includes("@")) {
+        msgEl.textContent = "يرجى إدخال بريد إلكتروني صحيح.";
+        return;
+      }
+
+      const actionCodeSettings = {
+        url: window.location.href,
+        handleCodeInApp: true
+      };
+
+      try {
+        await sendSignInLinkToEmail(auth, email, actionCodeSettings);
+        localStorage.setItem("dm_pending_email", email);
+        localStorage.setItem("dm_pending_name", name);
+        msgEl.textContent = "تم إرسال رابط التفعيل إلى بريدك الإلكتروني!";
+      } catch (err) {
+        msgEl.textContent = "خطأ في الإرسال: " + err.message;
+      }
+    };
+
+    if (isSignInWithEmailLink(auth, window.location.href)) {
+      let email = localStorage.getItem("dm_pending_email") || window.prompt("أدخل بريدك الإلكتروني للتأكيد:");
+      let name = localStorage.getItem("dm_pending_name") || "محمد الأسطورة♾️🔥";
+      if (email) {
+        signInWithEmailLink(auth, email, window.location.href).then(async () => {
+          await set(ref(db, `users/${emailKey(email)}`), { email, name, verified: true });
+          await enterApp(email, name);
+        });
+      }
+    } else if (currentEmail) {
+      enterApp(currentEmail, currentName);
+    }
+
+    function loadRooms() {
+      const content = document.getElementById("main-content");
+      if (activeTab === "profile") {
+        content.innerHTML = `
+          <div style="padding:20px; text-align:center;">
+            <div class="avatar" style="width:72px; height:72px; font-size:28px; margin:0 auto 12px;">🐶</div>
+            <h3>${currentName}</h3>
+            <p style="color:var(--text-sub); margin-top:4px;">${currentEmail}</p>
+          </div>
+        `;
+        return;
+      }
+
+      onValue(ref(db, "rooms"), (snap) => {
+        content.innerHTML = "";
+        const data = snap.val() || {};
+        const roomsList = Object.entries(data);
+        if (roomsList.length === 0) {
+          set(ref(db, "rooms/general"), {
+            title: "المجتمع العام 🐶",
+            sub: "مرحباً بالجميع في dogmessage"
+          });
+          return;
+        }
+
+        roomsList.forEach(([id, room]) => {
+          const div = document.createElement("div");
+          div.className = "chat-row";
+          div.innerHTML = `
+            <div class="avatar">💬</div>
+            <div class="row-details">
+              <div class="row-top">
+                <div class="row-name">${room.title || id}</div>
+              </div>
+              <div class="row-sub">${room.lastMsg || room.sub || "اضغط لبدء الدردشة"}</div>
+            </div>
+          `;
+          div.onclick = () => openRoom(id, room.title || id);
+          content.appendChild(div);
+        });
+      });
+    }
+
+    function openRoom(roomId, title) {
+      activeRoomId = roomId;
+      document.getElementById("room-title").textContent = title;
+      document.getElementById("room-view").style.display = "flex";
+
+      const msgsEl = document.getElementById("messages");
+      onValue(ref(db, `messages/${roomId}`), (snap) => {
+        if (activeRoomId !== roomId) return;
+        msgsEl.innerHTML = "";
+        const msgs = snap.val() || {};
+        Object.values(msgs).forEach((m) => {
+          const isMe = m.senderEmail === currentEmail;
+          const div = document.createElement("div");
+          div.className = `msg ${isMe ? "me" : "other"}`;
+          div.innerHTML = `
+            ${!isMe ? `<div class="msg-sender">${m.senderName}</div>` : ""}
+            <div>${m.text}</div>
+            <div class="msg-time">${m.time || ""}</div>
+          `;
+          msgsEl.appendChild(div);
+        });
+        msgsEl.scrollTop = msgsEl.scrollHeight;
+      });
+    }
+
+    document.getElementById("chat-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("msg-input");
+      const text = input.value.trim();
+      if (!text || !activeRoomId) return;
+      input.value = "";
+
+      const time = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+      await push(ref(db, `messages/${activeRoomId}`), {
+        text,
+        senderEmail: currentEmail,
+        senderName: currentName,
+        time
+      });
+      await set(ref(db, `rooms/${activeRoomId}/lastMsg`), `${currentName}: ${text}`);
+    };
+
+    document.getElementById("btn-back").onclick = () => {
+      activeRoomId = null;
+      document.getElementById("room-view").style.display = "none";
+    };
+
+    document.getElementById("btn-new-chat").onclick = () => {
+      document.getElementById("new-chat-modal").style.display = "flex";
+    };
+
+    document.getElementById("btn-close-modal").onclick = () => {
+      document.getElementById("new-chat-modal").style.display = "none";
+    };
+
+    document.getElementById("btn-start-chat").onclick = async () => {
+      const target = document.getElementById("target-input").value.trim();
+      if (!target) return;
+      const roomId = target.includes("@")
+        ? [emailKey(currentEmail), emailKey(target)].sort().join("__")
+        : "group_" + Date.now();
+
+      await set(ref(db, `rooms/${roomId}`), {
+        title: target,
+        sub: "محادثة نشطة"
+      });
+      document.getElementById("target-input").value = "";
+      document.getElementById("new-chat-modal").style.display = "none";
+      openRoom(roomId, target);
+    };
+
+    document.querySelectorAll(".nav-item").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeTab = btn.dataset.tab;
+        loadRooms();
+      };
+    });
+
+    document.getElementById("btn-logout").onclick = async () => {
+      await signOut(auth);
+      localStorage.removeItem("dm_current_email");
+      location.reload();
+    };
+  </script>
+</body>
+</html>
