@@ -1,5 +1,5 @@
 const firebaseConfig = {
-  apiKey: "AIzaSyAAh_5bSe8EHBobE5l0YWKxhtojGnft6uk",
+  apiKey: "(is api key My own، I can't put it here.)",
   authDomain: "dogmessage.firebaseapp.com",
   databaseURL: "https://dogmessage-default-rtdb.europe-west1.firebasedatabase.app",
   projectId: "dogmessage",
